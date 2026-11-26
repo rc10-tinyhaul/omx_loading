@@ -12,3 +12,4 @@ outputs/
 videos/
 *.mp4
 *.safetensors
+trial_*/

@@ -24,12 +24,14 @@
 
 ## PC
 
-수집용 PC와 학습용 PC 각각 확인합니다.
+수집용 PC에서 확인합니다. 학습용 PC(RTX 4060)는 오프라인 날에만 쓸 수 있으므로 월 1 현장에서 설치합니다([1_mon.md](1_mon.md)).
 
 - [ ] LeRobot 설치 ([setup.md](../setup.md) 3장). 설치한 버전을 setup.md에 적음
 - [ ] `lerobot-find-cameras opencv`에서 카메라가 보임
 - [ ] 공개 데이터로 ACT 학습이 돌아감. 걸린 시간을 setup.md 5장에 적음
-- [ ] Diffusion Policy 학습이 돌아가는지, GPU 메모리를 얼마나 쓰는지 확인
+- [ ] Diffusion Policy 학습이 돌아가는지, GPU 메모리를 얼마나 쓰는지 확인 (수집용 PC는 메모리 부족으로 안 됨을 확인했습니다)
+- [ ] 학습용 PC에 넣을 것을 저장 장치에 담아 둠: 이 저장소, 설치 명령. 현장 인터넷이 느릴 때를 대비합니다
+- [ ] 클라우드에서 Diffusion Policy를 학습하는 절차를 정해 둠 (월 1의 측정이 나쁘면 씁니다)
 - [ ] `scripts/env.sh`의 값(작업 문장, 카메라 이름, 해상도)을 팀이 같이 씀
 - [ ] 사용자가 `dialout` 그룹에 들어 있음 (`groups`로 확인)
 - [ ] 저장 공간 20 GB 이상
