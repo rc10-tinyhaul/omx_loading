@@ -25,6 +25,8 @@ OMX 로봇팔이 모방학습으로 트럭의 적재함에 화물을 싣는 **�
 | 월 2 | 3시간 | 비교 평가, 결과 확정, 시연 영상 | [3_mon.md](docs/sessions/3_mon.md) |
 | 토 2 | 2시간 | 발표 | [4_sat.md](docs/sessions/4_sat.md) |
 
+할 일은 [이슈](https://github.com/rc10-tinyhaul/omx_loading/issues)에 있습니다. 이슈마다 어느 세션의 일인지와 로봇이 필요한지가 라벨로 붙어 있습니다. 로봇 없이 할 수 있는 일은 [`온라인`](https://github.com/rc10-tinyhaul/omx_loading/issues?q=is%3Aopen+label%3A%EC%98%A8%EB%9D%BC%EC%9D%B8), 월 1 전에 끝내야 하는 일은 [`시작 전`](https://github.com/rc10-tinyhaul/omx_loading/issues?q=is%3Aopen+label%3A%22%EC%8B%9C%EC%9E%91+%EC%A0%84%22) 라벨로 볼 수 있습니다.
+
 ## 빠른 시작
 
 LeRobot 설치는 [docs/setup.md](docs/setup.md)를 따릅니다. 아래 명령은 LeRobot의 가상환경을 켠 셸에서 실행합니다.
