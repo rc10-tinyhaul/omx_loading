@@ -54,10 +54,12 @@ LeRobot은 OMX를 기본으로 지원합니다. 타입 이름은 로봇이 `omx_
 git clone https://github.com/huggingface/lerobot.git ~/lerobot
 cd ~/lerobot
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dynamixel]"
+pip install -e ".[dynamixel,core_scripts,training,diffusion]"
 ```
 
-- 설치한 버전: (설치 뒤 적습니다)
+- 설치한 버전: **0.7.1** (2026-11-24의 `main`, 커밋 `b07adcc`). Python 3.12 이상이 필요합니다.
+- `dynamixel`만 설치하면 기록과 학습 명령이 돌지 않습니다. `core_scripts`(기록·재생), `training`(학습), `diffusion`(Diffusion Policy)을 함께 설치합니다.
+- 수집용 PC와 학습용 PC가 같은 커밋을 쓰도록 `git checkout b07adcc`로 맞춥니다.
 - 릴리스 노트에서 OMX가 처음 언급되는 버전은 v0.4.4입니다. 그보다 새 버전을 씁니다 `[문서]`.
 
 ### 포트
@@ -96,7 +98,7 @@ lerobot-find-cameras opencv
 
 아래 명령은 [scripts/](../scripts/)에 들어 있습니다. 포트, 카메라, 데이터셋 이름은 `scripts/env.sh`에서 정합니다.
 
-공식 문서에 OMX로 적힌 예시는 텔레오퍼레이션뿐입니다. 기록, 재생, 학습, 추론은 다른 로봇(SO-101)의 예시에서 타입 이름만 바꾼 것이라 `[추정]`입니다. 월 1에 확인합니다.
+공식 문서에 OMX로 적힌 예시는 텔레오퍼레이션뿐입니다. 기록, 재생, 학습, 추론은 다른 로봇(SO-101)의 예시에서 타입 이름만 바꾼 것이라 `[추정]`입니다. 옵션 이름은 설치한 0.7.1의 `--help`와 대조해 모두 있는 것을 확인했지만, 실물로 돌려 본 것은 아닙니다. 월 1에 확인합니다.
 
 ### 텔레오퍼레이션 `[문서]`
 
@@ -132,9 +134,9 @@ lerobot-record \
 ```
 
 - 기록 중 키: `→` 다음 시연, `←` 방금 것 다시, `ESC` 끝 `[문서]`.
-- 기본값은 시연 60초, 되돌리기 60초입니다 `[문서]`. 우리 과제는 짧으므로 줄여서 씁니다(정확한 옵션 이름은 `lerobot-record --help`로 확인).
+- 기본값은 시연 60초, 되돌리기 60초입니다 `[문서]`. 우리 과제는 짧으므로 `--dataset.episode_time_s`와 `--dataset.reset_time_s`로 줄입니다. `scripts/record.sh`는 30초와 15초로 둡니다(`scripts/env.sh`에서 바꿉니다).
 - 데이터셋 이름 뒤에 날짜와 시각이 자동으로 붙습니다. 붙이지 않으려면 `--dataset.no_stamp=true`를 줍니다 `[문서]`.
-- 외부에 올리지 않고 PC에만 저장하는 옵션은 `--help`로 확인합니다 `[추정]`.
+- **기록한 데이터를 Hugging Face에 올리는 것이 기본값입니다**(`--dataset.push_to_hub`의 기본이 `True`). `scripts/record.sh`는 이것을 끄고 `--dataset.root`로 PC에만 저장합니다.
 
 ### 재생 `[추정]`
 

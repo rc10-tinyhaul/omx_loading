@@ -12,6 +12,10 @@ export OMX_CAM_TOP="${OMX_CAM_TOP:-0}"
 export OMX_CAM_WRIST="${OMX_CAM_WRIST:-2}"
 export OMX_CAMERAS="{ top: {type: opencv, index_or_path: ${OMX_CAM_TOP}, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: ${OMX_CAM_WRIST}, width: 640, height: 480, fps: 30}}"
 
+# 시연 하나의 최대 길이와 자리 되돌리는 시간 [초]. → 키로 일찍 넘길 수 있습니다.
+export OMX_EPISODE_S="${OMX_EPISODE_S:-30}"
+export OMX_RESET_S="${OMX_RESET_S:-15}"
+
 # 작업 문장: 데이터셋과 추론에서 같아야 합니다.
 export OMX_TASK="Pick the cube and place it in the tray"
 

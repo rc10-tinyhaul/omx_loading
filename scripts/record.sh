@@ -12,4 +12,5 @@ lerobot-record \
   --display_data=true \
   --dataset.repo_id="local/$name" --dataset.root="$OMX_DATA_ROOT/$name" \
   --dataset.num_episodes="$count" --dataset.single_task="$OMX_TASK" \
+  --dataset.episode_time_s="$OMX_EPISODE_S" --dataset.reset_time_s="$OMX_RESET_S" \
   --dataset.push_to_hub=false "$@"
