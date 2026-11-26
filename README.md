@@ -8,6 +8,7 @@ OMX 로봇팔이 모방학습으로 트럭의 적재함에 화물을 싣는 **�
 
 | 문서 | 내용 |
 |---|---|
+| [docs/team_guide.md](docs/team_guide.md) | 팀원 안내: 무엇을 하는지, 월요일 전에 할 일, 역할 |
 | [docs/prd.md](docs/prd.md) | 무엇을 왜 만드는지, 16시간으로 가능한 범위, 일정 |
 | [docs/trd.md](docs/trd.md) | 요구사항과 합격 기준, 최종 프로젝트와 공유하는 값 |
 | [docs/setup.md](docs/setup.md) | 장비 사양, 설치, 명령 |
