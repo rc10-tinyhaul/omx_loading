@@ -2,6 +2,7 @@
 # 텔레오퍼레이션. 실행하면 팔이 바로 움직입니다.
 set -eu
 source "$(dirname "$0")/env.sh"
+python "$(dirname "$0")/camera_setup.py"
 lerobot-teleoperate \
   --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
   --robot.cameras="$OMX_CAMERAS" \

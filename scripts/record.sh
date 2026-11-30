@@ -4,6 +4,7 @@
 # 키: → 다음 시연, ← 방금 것 다시, ESC 끝
 set -eu
 source "$(dirname "$0")/env.sh"
+python "$(dirname "$0")/camera_setup.py"
 name="${1:?데이터셋 이름}"; count="${2:?시연 수}"; shift 2
 lerobot-record \
   --robot.type=omx_follower --robot.port="$OMX_FOLLOWER_PORT" --robot.id="$OMX_FOLLOWER_ID" \
