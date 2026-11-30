@@ -33,13 +33,16 @@ OMX 로봇팔이 모방학습으로 트럭의 적재함에 화물을 싣는 **�
 LeRobot 설치는 [docs/setup.md](docs/setup.md)를 따릅니다. 아래 명령은 LeRobot의 가상환경을 켠 셸에서 실행합니다.
 
 ```bash
-scripts/find_ports.sh                      # 포트와 카메라 찾기. 결과를 scripts/env.sh 에 적습니다
+python scripts/check_arms.py               # 두 팔과 쌍(A, B) 확인. 팔을 움직이지 않습니다
+python scripts/register_set.py             # 처음 쓰는 쌍만. config/sets.yaml 에 등록
 scripts/teleop.sh                          # 텔레오퍼레이션
-scripts/record.sh load_easy_mon1 30        # 시연 30개 기록
+scripts/record.sh load_easy_mon1 30        # 시연 30개 기록 → load_easy_mon1_A (쌍 이름이 붙음)
 scripts/replay.sh load_easy_mon1 0         # 0번 시연 재생
 scripts/train.sh act load_easy_mon1        # 학습 (act 또는 diffusion)
 scripts/rollout.sh act_load_easy_mon1 30   # 학습한 정책을 30초 실행
 ```
+
+OMX는 두 쌍이고, 어느 PC에 어느 쌍을 꽂아도 같은 명령으로 됩니다. 꽂힌 쌍은 `config/sets.yaml`에서 자동으로 찾고, 데이터는 쌍마다 나뉩니다([docs/setup.md](docs/setup.md)의 "두 쌍과 여러 PC").
 
 텔레오퍼레이션을 뺀 명령은 공식 문서의 다른 로봇 예시에서 옮긴 것이라, 실물로 확인하기 전입니다([docs/setup.md](docs/setup.md) 4장).
 
