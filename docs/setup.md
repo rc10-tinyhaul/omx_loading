@@ -64,35 +64,68 @@ pip install -e ".[dynamixel,core_scripts,training,diffusion]"
 
 ### 포트
 
-```bash
-lerobot-find-port
-ls -l /dev/serial/by-id/
-```
-
-USB를 꽂을 때마다 포트 이름이 바뀌지 않게 udev 규칙으로 고정합니다. 공식 문서의 예시입니다. 시리얼 번호는 우리 장비의 값으로 바꿉니다.
+두 팔은 각각 제어 보드(ROBOTIS OpenRB-150)로 USB에 연결되고 `/dev/ttyACM0`, `/dev/ttyACM1`로 잡힙니다 `[실물]`. 어느 쪽이 작업용 팔인지는 꽂는 순서에 따라 바뀌므로 아래 스크립트로 찾습니다.
 
 ```bash
-# /etc/udev/rules.d/99-omx.rules
-SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="<작업용 팔의 번호>", SYMLINK+="omx_follower"
-SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{serial}=="<조종용 팔의 번호>", SYMLINK+="omx_leader"
+python scripts/check_arms.py
 ```
+
+- 팔을 움직이지 않고 모터에 아무것도 쓰지 않습니다. 모터 번호로 작업용 팔(11~16)과 조종용 팔(1~6)을 가리고, 위치·온도·전압·오류를 읽습니다.
+- 마지막에 `scripts/env.sh`에 적을 포트가 나옵니다. 보드의 일련번호가 들어간 `/dev/serial/by-id/...` 경로라 USB를 다시 꽂아도 바뀌지 않습니다. 그래서 udev 규칙은 만들지 않아도 됩니다.
+- 공식 문서의 udev 규칙 예시는 제조사 번호가 `0403`인데, 우리 보드(OpenRB-150)는 `2f5d`입니다. 예시를 그대로 쓰면 동작하지 않습니다 `[실물]`.
+- **포트를 열 권한이 없다고 나오면** 사용자를 `dialout` 그룹에 넣고 다시 로그인합니다: `sudo usermod -aG dialout $USER`. 다시 로그인하기 전에 바로 쓰려면 `sudo chmod 666 /dev/ttyACM0 /dev/ttyACM1`(USB를 다시 꽂으면 풀립니다).
+
+**처음 연결했을 때 읽은 값** (2026-11-30) `[실물]`
+
+| 항목 | 작업용 팔 | 조종용 팔 |
+|---|---|---|
+| 모터 | 6개 모두 답함 | 6개 모두 답함 |
+| 전압 | 어깨·팔꿈치 11.6 V, 손목·그리퍼 6.0 V | 4.5 V (USB) |
+| 온도 | 24~33 °C | 22~23 °C |
+| 오류 | 없음 | 없음 |
+| 모터에 저장된 보정값 | LeRobot이 연결할 때 쓰는 기본값과 같음 | 같음 (그리퍼만 방향 반대, 기준점 100) |
+
+LeRobot은 연결할 때 보정값이 다르면 기본값을 모터에 씁니다. 지금은 값이 같아서 바뀌는 것이 없습니다.
+
+### 조종을 시작하기 전: 두 팔의 자세 맞추기
+
+**조종을 시작하면 작업용 팔이 조종용 팔의 자세로 곧바로 움직입니다.** 두 팔의 자세가 다르면 작업용 팔이 순간적으로 크게 돕니다. 처음 연결했을 때 어깨 회전이 116° 달랐습니다 `[실물]`.
 
 ```bash
-sudo udevadm control --reload-rules
-sudo udevadm trigger
+python scripts/check_arms.py --align
 ```
 
-- 규칙이 먹지 않으면 `udevadm info -a -n /dev/ttyACM0`으로 실제 `idVendor`를 확인합니다 `[추정]`.
-- 포트를 열 권한이 없다는 오류가 나오면 사용자를 `dialout` 그룹에 넣고 다시 로그인합니다: `sudo usermod -aG dialout $USER`
-- **월 1에 시간이 없으면 udev 규칙은 건너뛰고** `lerobot-find-port`가 알려 준 포트(`/dev/ttyACM0` 등)를 그대로 씁니다.
+관절마다 두 팔의 차이가 도 단위로 계속 나옵니다. 조종용 팔을 손으로 움직여 모든 관절이 ±5° 안에 들어 "맞음"이 나오면 Ctrl+C로 끝내고 조종을 시작합니다. 그리퍼는 비교하지 않습니다(전류 제한이 걸려 있어 세게 물지 않습니다).
 
 ### 카메라
 
 ```bash
 lerobot-find-cameras opencv
+ls -l /dev/v4l/by-id/
 ```
 
-카메라마다 번호나 경로(`/dev/video0` 등)가 나옵니다. 어느 것이 전체를 보는 카메라이고 어느 것이 손목 카메라인지 적어 둡니다.
+- `/dev/video0` 같은 번호는 다시 꽂으면 바뀝니다. `scripts/env.sh`에는 `/dev/v4l/by-id/...` 경로로 적습니다.
+- 카메라 하나가 두 개의 장치(`video-index0`, `video-index1`)로 잡힙니다. 영상은 `index0`입니다.
+- 형식을 MJPG로 지정해야 640 × 480에서 30 fps가 나옵니다. 지정하지 않으면 한 카메라가 22 fps였습니다 `[실물]`.
+
+**노출을 고정합니다.** 손목 카메라는 자동 노출로 두면 어두운 곳에서 노출 시간을 늘리느라 15 fps로 떨어졌습니다. 노출을 고정하면 30 fps가 나옵니다 `[실물]`. 모방학습은 기록할 때와 추론할 때 화면이 같아야 하므로 고정하는 편이 낫습니다.
+
+```bash
+source scripts/env.sh
+python scripts/camera_setup.py --check    # 노출을 적용하고 카메라마다 fps 와 밝기를 잼
+```
+
+- 값은 `scripts/env.sh`의 `OMX_EXPOSURE_TOP`, `OMX_EXPOSURE_WRIST`입니다. 숫자가 클수록 밝고, `auto`는 자동 노출입니다. 밝기가 60~160 사이이고 30 fps가 나오는 값을 고릅니다.
+- `teleop.sh`, `record.sh`, `rollout.sh`는 시작할 때 이 설정을 자동으로 적용합니다.
+- 장소나 조명이 바뀌면 다시 맞춥니다. **수집을 시작한 뒤에는 값을 바꾸지 않습니다.**
+
+처음 연결했을 때 쓴 카메라 `[실물]`
+
+| 이름 | 장치 | 노출 | 결과 |
+|---|---|---|---|
+| `top` (전체) | Jieli USB 카메라 | 자동 | 29.7 fps. 아직 작업대를 보게 놓지 않았습니다 |
+| `wrist` (손목) | Innomaker U20CAM-720P | 300 | 30.2 fps |
+| 두 대 동시에 (LeRobot) | | | 30.3 fps |
 
 ## 4. 명령
 
