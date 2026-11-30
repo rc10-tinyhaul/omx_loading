@@ -74,6 +74,17 @@ def check(port):
             print(f'  {item:24s} ' + '  '.join(f'{k}={v}' for k, v in values.items()))
         except Exception as error:
             print(f'  {item:24s} 읽지 못함: {error}')
+            continue
+        if item == 'Present_Position':
+            out = {k: v for k, v in values.items() if not 0 <= v <= 4095}
+            if out:
+                print(f'  ** 범위 밖(0~4095): {out}. 관절이 한 바퀴 기준점을 넘어 돌았습니다. LeRobot 은 이 값을')
+                print('     끝값으로 잘라 쓰므로, 상대 팔이 엉뚱한 자세로 크게 움직입니다. 이 팔의 전원(조종용 팔은 USB)을')
+                print('     뽑았다 꽂으면 0~4095 로 돌아옵니다.')
+        if item == 'Hardware_Error_Status':
+            bad = {k: v for k, v in values.items() if v}
+            if bad:
+                print(f'  ** 오류가 있습니다: {bad}. 32 는 과부하입니다. 힘이 꺼진 상태이고, 전원을 껐다 켜야 풀립니다.')
     bus.disconnect(disable_torque=False)
     return arm
 
@@ -123,6 +134,7 @@ def main(argv):
     for port in ports:
         if not os.access(port, os.R_OK | os.W_OK):
             print(f'\n== {port}\n  포트를 열 권한이 없습니다. docs/setup.md 3장의 dialout 그룹을 봅니다.')
+            print('  (chmod 로 준 임시 권한은 USB 나 전원을 다시 꽂으면 풀립니다)')
             continue
         arm = check(port)
         if arm:
