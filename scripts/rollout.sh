@@ -4,6 +4,7 @@
 # 예: scripts/rollout.sh act_load_easy_sat1 30
 set -eu
 source "$(dirname "$0")/env.sh"
+python "$(dirname "$0")/camera_setup.py"
 job="${1:?학습 이름}"; duration="${2:-30}"; shift $(( $# > 1 ? 2 : 1 ))
 lerobot-rollout \
   --strategy.type=base \
